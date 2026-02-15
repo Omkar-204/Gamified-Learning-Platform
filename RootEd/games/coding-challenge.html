@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Great Scavenger Hunt - Phaser Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #fafafa;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    #game-container {
+      margin: 10px auto;
+      border: 2px solid #444;
+      background: #fff;
+    }
+    #prompt-text {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      min-height: 30px;
+    }
+    #feedback-text {
+      font-size: 18px;
+      color: #c0392b;
+      height: 24px;
+      margin-top: 15px;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <h2>The Great Scavenger Hunt</h2>
+  <div id="prompt-text"></div>
+  <div id="game-container"></div>
+  <div id="feedback-text"></div>
+
+<script>
+class GreatScavengerHunt extends Phaser.Scene {
+  constructor() {
+    super('GreatScavengerHunt');
+  }
+  
+  preload() {}
+
+  create() {
+    this.width = this.sys.game.config.width;
+    this.height = this.sys.game.config.height;
+    
+    this.gridRows = 4;
+    this.gridCols = 6;
+    this.cellSize = 100;
+    this.gridStartX = 50;
+    this.gridStartY = 40;
+
+    this.objects = [
+      {name: 'Glass', color: 0x85c1e9, shape: 'circle', properties: ['transparent', 'non-conductive', 'insoluble']},
+      {name: 'Salt', color: 0xffffff, shape: 'square', properties: ['soluble', 'non-conductive']},
+      {name: 'Copper Wire', color: 0xd35400, shape: 'rectangle', properties: ['conductive', 'opaque', 'insoluble']},
+      {name: 'Plastic', color: 0x58d68d, shape: 'triangle', properties: ['opaque', 'non-conductive', 'insoluble']},
+      {name: 'Sugar', color: 0xf7dc6f, shape: 'square', properties: ['soluble', 'non-conductive']},
+      {name: 'Water', color: 0x3498db, shape: 'ellipse', properties: ['transparent', 'non-conductive', 'soluble']},
+      {name: 'Metal Nail', color: 0x808080, shape: 'rectangle', properties: ['conductive', 'opaque', 'insoluble']},
+      {name: 'Oil', color: 0xf39c12, shape: 'ellipse', properties: ['opaque', 'non-conductive', 'insoluble']},
+      {name: 'Ice', color: 0x85c1e9, shape: 'circle', properties: ['transparent', 'non-conductive', 'insoluble']},
+      {name: 'Glass Bottle', color: 0x5499c7, shape: 'rectangle', properties: ['transparent', 'non-conductive', 'insoluble']}
+    ];
+
+    this.challengeProperties = [
+      {property: 'transparent', prompt: "Find all the transparent objects"},
+      {property: 'soluble', prompt: "Find all the objects that dissolve in water"},
+      {property: 'conductive', prompt: "Find all the conductive objects"},
+      {property: 'opaque', prompt: "Find all the opaque objects"},
+      {property: 'non-conductive', prompt: "Find all the non-conductive objects"}
+    ];
+    
+    this.promptText = document.getElementById('prompt-text');
+    this.feedbackText = document.getElementById('feedback-text');
+
+    this.currentChallengeIndex = Phaser.Math.Between(0, this.challengeProperties.length - 1);
+    this.currentChallenge = this.challengeProperties[this.currentChallengeIndex];
+    this.promptText.textContent = this.currentChallenge.prompt;
+
+    this.gridObjects = [];
+    let totalCells = this.gridRows * this.gridCols;
+    for (let i = 0; i < totalCells; i++) {
+      let objDef = Phaser.Utils.Array.GetRandom(this.objects);
+      this.gridObjects.push({
+        object: objDef,
+        selected: false,
+        sprite: null,
+        label: null,
+        removed: false
+      });
+    }
+
+    this.correctSelections = 0;
+    this.incorrectSelections = 0;
+    this.penaltyLimit = 3;
+
+    this.drawGrid();
+  }
+
+  drawGrid() {
+    let scene = this;
+
+    this.gridObjects.forEach((cellObj, index) => {
+      let col = index % this.gridCols;
+      let row = Math.floor(index / this.gridCols);
+      let posX = this.gridStartX + col * this.cellSize + this.cellSize / 2;
+      let posY = this.gridStartY + row * this.cellSize + this.cellSize / 2;
+
+      let shape = this.add.graphics();
+      let fillColor = cellObj.object.color;
+      shape.fillStyle(fillColor, 1);
+      shape.lineStyle(2, 0x444444);
+
+      switch(cellObj.object.shape) {
+        case 'circle':
+          shape.fillCircle(0, 0, 30);
+          shape.strokeCircle(0, 0, 30);
+          break;
+        case 'square':
+          shape.fillRect(-30, -30, 60, 60);
+          shape.strokeRect(-30, -30, 60, 60);
+          break;
+        case 'rectangle':
+          shape.fillRect(-40, -25, 80, 50);
+          shape.strokeRect(-40, -25, 80, 50);
+          break;
+        case 'triangle':
+          shape.beginPath();
+          shape.moveTo(0, -33);
+          shape.lineTo(33, 33);
+          shape.lineTo(-33, 33);
+          shape.closePath();
+          shape.fillPath();
+          shape.strokePath();
+          break;
+        case 'ellipse':
+          shape.fillEllipse(0, 0, 60, 40);
+          shape.strokeEllipse(0, 0, 60, 40);
+          break;
+        default:
+          shape.fillCircle(0, 0, 20);
+          shape.strokeCircle(0, 0, 20);
+      }
+      
+      shape.x = posX;
+      shape.y = posY;
+      shape.setInteractive(new Phaser.Geom.Circle(0, 0, 30), Phaser.Geom.Circle.Contains);
+
+      shape.on('pointerdown', function() {
+        scene.handleSelection(cellObj, shape);
+      });
+
+      // Add text label under shape
+      let label = scene.add.text(posX, posY + 40, cellObj.object.name, {
+        fontSize: '14px',
+        fontFamily: 'Arial',
+        color: '#2c3e50',
+        align: 'center'
+      }).setOrigin(0.5);
+
+      cellObj.sprite = shape;
+      cellObj.label = label;
+    });
+  }
+
+  handleSelection(cellObj, shape) {
+    if (cellObj.removed) return;
+    let correct = cellObj.object.properties.includes(this.currentChallenge.property);
+
+    if (correct) {
+      shape.lineStyle(4, 0x27ae60);
+      shape.strokeCircle(0, 0, 34);
+      this.time.delayedCall(300, () => {
+        shape.destroy();
+        if (cellObj.label) cellObj.label.destroy();
+        cellObj.removed = true;
+      });
+      this.correctSelections += 1;
+      this.feedbackText.textContent = "Correct!";
+
+      if (this.correctSelections === this.gridObjects.filter(obj => obj.object.properties.includes(this.currentChallenge.property)).length) {
+        this.feedbackText.textContent = "Great job! You found all objects.";
+        this.time.delayedCall(3000, () => {
+          this.nextChallenge();
+        });
+      }
+    } else {
+      this.incorrectSelections += 1;
+      this.feedbackText.textContent = "Oops! That's not correct.";
+      this.tweens.add({
+        targets: shape,
+        x: shape.x + 10,
+        duration: 50,
+        yoyo: true,
+        repeat: 2
+      });
+
+      if (this.incorrectSelections >= this.penaltyLimit) {
+        this.giveHint();
+        this.incorrectSelections = 0;
+      }
+    }
+  }
+
+  giveHint() {
+    let hint = "";
+    switch(this.currentChallenge.property) {
+      case 'transparent': hint = "Hint: Transparent objects let light pass through."; break;
+      case 'soluble': hint = "Hint: Soluble objects dissolve in water."; break;
+      case 'conductive': hint = "Hint: Conductive objects allow electricity to flow."; break;
+      case 'opaque': hint = "Hint: Opaque objects do not let light pass through."; break;
+      case 'non-conductive': hint = "Hint: Non-conductive objects block electricity."; break;
+      default: hint = "Look carefully at the properties!";
+    }
+    this.feedbackText.textContent = hint;
+  }
+
+  nextChallenge() {
+    this.correctSelections = 0;
+    this.incorrectSelections = 0;
+    this.feedbackText.textContent = "";
+    this.currentChallengeIndex = (this.currentChallengeIndex + 1) % this.challengeProperties.length;
+    this.currentChallenge = this.challengeProperties[this.currentChallengeIndex];
+    this.promptText.textContent = this.currentChallenge.prompt;
+
+    this.gridObjects.forEach(cellObj => {
+      if (cellObj.sprite) cellObj.sprite.destroy();
+      if (cellObj.label) cellObj.label.destroy();
+    });
+
+    this.gridObjects = [];
+    let totalCells = this.gridRows * this.gridCols;
+    for (let i = 0; i < totalCells; i++) {
+      let objDef = Phaser.Utils.Array.GetRandom(this.objects);
+      this.gridObjects.push({
+        object: objDef,
+        selected: false,
+        sprite: null,
+        label: null,
+        removed: false
+      });
+    }
+
+    this.drawGrid();
+  }
+}
+
+const config = {
+  type: Phaser.AUTO,
+  width: 700,
+  height: 470,
+  backgroundColor: '#fefefe',
+  parent: 'game-container',
+  scene: GreatScavengerHunt
+};
+
+const game = new Phaser.Game(config);
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RootED Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --background: #f1f8e9;
+        --foreground: #333;
+        --card: #ffffff;
+        --primary: #4caf50;
+        --primary-foreground: #ffffff;
+        --secondary: #e8f5e8;
+        --secondary-foreground: #2e7d32;
+        --border: rgba(46, 125, 50, 0.2);
+        --radius: 0.75rem;
+        --muted-foreground: #666;
+        --font-sans: "Poppins", sans-serif;
+      }
+      body {
+        background-color: var(--background);
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        line-height: 1.6;
+      }
+      .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+      .card { background: var(--card); border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07); }
+      .btn { cursor: pointer; border: none; border-radius: 8px; padding: 0.65rem 1.25rem; font-weight: 600; text-decoration: none; transition: all 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+      .btn-secondary { color: var(--secondary-foreground); background: var(--secondary); border: 1px solid var(--border); }
+      .btn-success { background-color: #e8f5e9; color: #2e7d32; }
+      .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .accordion-item { border-bottom: 1px solid var(--border); }
+      .accordion-item:last-child { border-bottom: none; }
+      .accordion-item-header { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 1rem 0.5rem; font-weight: 500; }
+      .accordion-item-header i.toggle-icon { transition: transform 0.3s ease; }
+      .accordion-item-header.active i.toggle-icon { transform: rotate(180deg); }
+      .accordion-item-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; padding: 0 0.5rem; }
+      .accordion-item-content-inner { padding-bottom: 1rem; }
+      .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+      .badge-green { background: #e8f5e8; color: #2e7d32; }
+      .badge-blue { background: #e3f2fd; color: #1976d2; }
+      .message-box { padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-weight: 500; text-align: center; display: none; }
+      .message-error { background-color: #fee2e2; color: #991b1b; }
+    </style>
+  </head>
+  <body>
+    <header style="background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
+      <div style="max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 0.75rem">
+          <i class="fas fa-shield-halved" style="font-size: 2rem; color: #2e7d32"></i>
+          <span style="font-size: 1.5rem; font-weight: 600; color: #2e7d32">RootEd Admin</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <span id="welcome-admin-name" style="color: #666">Welcome, Admin!</span>
+          <button id="logout-button" class="btn btn-secondary" style="padding: 0.5rem 1rem">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div style="margin-bottom: 2rem">
+        <h1 style="color: #2e7d32; margin-bottom: 0.5rem; font-size: 2rem; font-weight: 600;">
+          RootED STEM Admin Dashboard
+        </h1>
+        <p style="color: #666; font-size: 1rem">
+          Manage content, users, security, and platform settings.
+        </p>
+      </div>
+      
+      <div id="global-message-area" class="message-box"></div>
+
+      <!-- Key Metrics -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="card" style="padding: 1rem">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <i class="fas fa-users fa-2x" style="color: var(--primary)"></i>
+            <div>
+              <h3 id="total-users-metric" style="margin: 0; font-size: 1.5rem">...</h3>
+              <p style="color: var(--muted-foreground); font-size: 0.9rem; margin: 0;">Total Users</p>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding: 1rem">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <i class="fas fa-book fa-2x" style="color: var(--primary)"></i>
+            <div>
+              <h3 id="total-content-metric" style="margin: 0; font-size: 1.5rem">...</h3>
+              <p style="color: var(--muted-foreground); font-size: 0.9rem; margin: 0;">Total Content</p>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding: 1rem">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <i class="fas fa-bell fa-2x" style="color: var(--primary)"></i>
+            <div>
+              <h3 id="pending-approvals-metric" style="margin: 0; font-size: 1.5rem">...</h3>
+              <p style="color: var(--muted-foreground); font-size: 0.9rem; margin: 0;">Pending Approvals</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <!-- User Verification -->
+        <div class="card">
+          <h2 style="font-size: 1.5rem; font-weight: 600; color: #2e7d32; margin-bottom: 1rem;">User Verification</h2>
+          <div class="accordion">
+            <div class="accordion-item">
+              <div class="accordion-item-header">
+                <span>Pending User Approvals (<span id="pending-users-count">0</span>)</span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+              </div>
+              <div class="accordion-item-content">
+                <div class="accordion-item-content-inner" id="unverified-users-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Approval -->
+        <div class="card">
+          <h2 style="font-size: 1.5rem; font-weight: 600; color: #2e7d32; margin-bottom: 1rem;">Content Approval</h2>
+          <div class="accordion">
+            <div class="accordion-item">
+              <div class="accordion-item-header">
+                <span>Pending Content Approvals (<span id="pending-content-count">0</span>)</span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+              </div>
+              <div class="accordion-item-content">
+                <div class="accordion-item-content-inner" id="unapproved-content-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>  
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        
+        // --- SECURITY & INITIALIZATION ---
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+        
+        const currentPath = window.location.href;
+        const loginPageUrl = currentPath.substring(0, currentPath.lastIndexOf('/') + 1) + 'login.html';
+
+        if (!loggedInUser || loggedInUser.role !== 'admin') {
+            window.location.href = loginPageUrl;
+            return;
+        }
+
+        document.getElementById('welcome-admin-name').textContent = `Welcome, ${loggedInUser.fullName}!`;
+        document.getElementById('logout-button').addEventListener('click', () => {
+            localStorage.removeItem('loggedInUser');
+            window.location.href = loginPageUrl;
+        });
+
+
+        // --- UI LOGIC ---
+        const accordionHeaders = document.querySelectorAll(".accordion-item-header");
+        accordionHeaders.forEach((header) => {
+          header.addEventListener("click", () => {
+            const content = header.nextElementSibling;
+            header.classList.toggle("active");
+            if (content.style.maxHeight) {
+              content.style.maxHeight = null;
+            } else {
+              content.style.maxHeight = content.scrollHeight + "px";
+            }
+          });
+        });
+
+        // --- BACKEND CONNECTION LOGIC ---
+        const API_BASE_URL = 'http://localhost:5000/api/admin';
+        const usersListContainer = document.getElementById('unverified-users-list');
+        const contentListContainer = document.getElementById('unapproved-content-list');
+        const pendingUsersCountSpan = document.getElementById('pending-users-count');
+        const pendingContentCountSpan = document.getElementById('pending-content-count');
+        const pendingMetricSpan = document.getElementById('pending-approvals-metric');
+        const globalMessageArea = document.getElementById('global-message-area');
+
+        const showGlobalMessage = (message) => {
+            globalMessageArea.textContent = message;
+            globalMessageArea.className = 'message-box message-error';
+            globalMessageArea.style.display = 'block';
+        };
+
+        // --- USER VERIFICATION FUNCTIONS ---
+        const renderUsers = (users) => {
+            usersListContainer.innerHTML = ''; 
+            pendingUsersCountSpan.textContent = users.length;
+            updateTotalPendingCount();
+
+            if (users.length === 0) {
+                usersListContainer.innerHTML = `<p style="color: var(--muted-foreground); padding: 1rem;">No users are currently awaiting verification.</p>`;
+                return;
+            }
+
+            users.forEach(user => {
+                const userCard = document.createElement('div');
+                userCard.style = "border: 1px solid var(--border); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;";
+                userCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <p style="font-weight: 600">${user.fullName} <span class="badge badge-blue">${user.role}</span></p>
+                        <button class="btn btn-success btn-sm verify-user-btn" data-userid="${user._id}">
+                            <i class="fas fa-check"></i> Approve
+                        </button>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--muted-foreground);">
+                        Contact: ${user.email || user.phone} | School: ${user.school || 'N/A'}
+                    </p>
+                `;
+                usersListContainer.appendChild(userCard);
+            });
+
+            document.querySelectorAll('.verify-user-btn').forEach(button => {
+                button.addEventListener('click', handleVerifyUser);
+            });
+        };
+
+        const handleVerifyUser = async (event) => {
+            const userId = event.currentTarget.dataset.userid;
+            try {
+                const response = await fetch(`${API_BASE_URL}/verify-user/${userId}`, { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to verify user.');
+                fetchUnverifiedUsers(); 
+            } catch (error) {
+                console.error('Failed to verify user:', error);
+                showGlobalMessage('An error occurred while verifying the user.');
+            }
+        };
+
+        const fetchUnverifiedUsers = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/unverified-users`);
+                if (!response.ok) throw new Error('Could not fetch user data.');
+                const users = await response.json();
+                renderUsers(users);
+            } catch (error) {
+                console.error('Error fetching unverified users:', error);
+                showGlobalMessage(error.message + ' Is the server running?');
+            }
+        };
+
+        // --- CONTENT APPROVAL FUNCTIONS ---
+        const renderContent = (contentItems) => {
+            contentListContainer.innerHTML = '';
+            pendingContentCountSpan.textContent = contentItems.length;
+            updateTotalPendingCount();
+
+            if (contentItems.length === 0) {
+                contentListContainer.innerHTML = `<p style="color: var(--muted-foreground); padding: 1rem;">No content is currently awaiting approval.</p>`;
+                return;
+            }
+
+            contentItems.forEach(item => {
+                const contentCard = document.createElement('div');
+                contentCard.style = "border: 1px solid var(--border); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;";
+                
+                // --- THE FIX IS HERE ---
+                // Safely check if the uploader's data exists before trying to display it
+                const uploaderName = item.uploadedBy ? item.uploadedBy.fullName : 'Unknown User';
+                const uploaderRole = item.uploadedBy ? item.uploadedBy.role : 'N/A';
+
+                contentCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <p style="font-weight: 600">${item.title} <span class="badge badge-green">${item.subject}</span></p>
+                        <button class="btn btn-success btn-sm approve-content-btn" data-contentid="${item._id}">
+                            <i class="fas fa-check"></i> Approve
+                        </button>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--muted-foreground);">
+                        Uploaded by: ${uploaderName} (${uploaderRole})
+                    </p>
+                `;
+                contentListContainer.appendChild(contentCard);
+            });
+
+            document.querySelectorAll('.approve-content-btn').forEach(button => {
+                button.addEventListener('click', handleApproveContent);
+            });
+        };
+
+        const handleApproveContent = async (event) => {
+            const contentId = event.currentTarget.dataset.contentid;
+            try {
+                const response = await fetch(`${API_BASE_URL}/approve-content/${contentId}`, { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to approve content.');
+                fetchUnapprovedContent();
+            } catch (error) {
+                console.error('Failed to approve content:', error);
+                showGlobalMessage('An error occurred while approving content.');
+            }
+        };
+
+        const fetchUnapprovedContent = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/unapproved-content`);
+                if (!response.ok) throw new Error('Could not fetch content data.');
+                const contentItems = await response.json();
+                renderContent(contentItems);
+            } catch (error) {
+                console.error('Error fetching unapproved content:', error);
+                showGlobalMessage(error.message + ' Is the server running?');
+            }
+        };
+
+        // --- METRIC UPDATES ---
+        const updateTotalPendingCount = () => {
+            const usersCount = parseInt(pendingUsersCountSpan.textContent) || 0;
+            const contentCount = parseInt(pendingContentCountSpan.textContent) || 0;
+            pendingMetricSpan.textContent = usersCount + contentCount;
+        };
+        
+        // --- INITIAL PAGE LOAD ---
+        fetchUnverifiedUsers(); 
+        fetchUnapprovedContent();
+      });
+    </script>
+  </body>
+</html>
+

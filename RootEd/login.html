@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log In - RootEd</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f1f8e9;
+      }
+      .auth-card {
+        box-shadow: 0 15px 35px rgba(46, 125, 50, 0.15);
+      }
+      .form-message {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center px-4">
+    <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 bg-white rounded-2xl overflow-hidden auth-card">
+      <div class="bg-gradient-to-br from-green-600 to-green-500 text-white p-10 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center space-x-3 mb-6">
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+              <i class="fas fa-leaf text-2xl"></i>
+            </div>
+            <span class="text-3xl font-bold">RootEd</span>
+          </div>
+          <h1 class="text-3xl font-semibold leading-tight">Welcome Back!</h1>
+          <p class="mt-4 text-sm text-white/90">
+            Continue your learning journey. Log in to access personalized content,
+            track progress, and collaborate with your peers.
+          </p>
+        </div>
+        <div class="hidden md:block">
+          <p class="text-xs uppercase tracking-wide text-white/70 mb-2">Supported Roles</p>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-center space-x-2"><i class="fas fa-user-graduate"></i><span>Student Dashboard</span></li>
+            <li class="flex items-center space-x-2"><i class="fas fa-chalkboard-teacher"></i><span>Teacher Portal</span></li>
+            <li class="flex items-center space-x-2"><i class="fas fa-user-shield"></i><span>Admin Console</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="p-8 md:p-10">
+        <div class="mb-8">
+          <a href="index.html" class="text-sm text-green-600 hover:text-green-700 font-medium inline-flex items-center">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Home
+          </a>
+        </div>
+        <h2 class="text-2xl font-semibold text-green-700 mb-6">Log In to RootEd</h2>
+        <form id="login-form" class="space-y-5">
+          <div>
+            <label for="identifier" class="block text-sm font-medium text-gray-700">Email, Phone, or User ID</label>
+            <input
+              type="text"
+              id="identifier"
+              name="identifier"
+              required
+              class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              placeholder="Enter your registered details"
+              autocomplete="username"
+            />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" id="remember-me" class="text-green-600 rounded" />
+              <span>Remember me on this device</span>
+            </label>
+            <a href="#" class="text-green-600 hover:text-green-700">Need help?</a>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition"
+          >
+            Log In
+          </button>
+        </form>
+        <div id="form-message" class="form-message mt-6 rounded-md px-4 py-3 text-sm font-medium"></div>
+        <p class="mt-10 text-xs text-gray-500 leading-relaxed">
+          By logging in you agree to our local data storage policy. User data is securely
+          processed via the RootEd backend. Make sure your account has been verified by an
+          administrator before attempting to log in.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const loginForm = document.getElementById('login-form');
+        const formMessage = document.getElementById('form-message');
+
+        const API_BASE_URL = 'http://localhost:5000/api/auth/login';
+
+        const showMessage = (message, isError = false) => {
+          formMessage.textContent = message;
+          formMessage.style.display = 'block';
+          formMessage.className = `form-message mt-6 rounded-md px-4 py-3 text-sm font-medium ${
+            isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+          }`;
+        };
+
+        loginForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          formMessage.style.display = 'none';
+
+          const formData = new FormData(loginForm);
+          const identifier = formData.get('identifier').trim();
+          const password = formData.get('password');
+
+          if (!identifier || !password) {
+            showMessage('Please provide both your identifier and password.', true);
+            return;
+          }
+
+          try {
+            const response = await fetch(API_BASE_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identifier, password })
+            });
+
+            let result = {};
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+              result = await response.json();
+            }
+
+            if (!response.ok) {
+              throw new Error(result.message || `Login failed (${response.status}). Please try again.`);
+            }
+
+            const { user } = result;
+            localStorage.setItem('loggedInUser', JSON.stringify(user));
+            localStorage.setItem('selectedRole', user.role);
+            if (user.language) {
+              localStorage.setItem('language', user.language);
+            }
+
+            showMessage('Login successful! Redirecting...', false);
+
+            const redirectMap = {
+              admin: 'admin-dashboard.html',
+              teacher: 'teacher_dashboard.html',
+              student: 'dashboard.html'
+            };
+
+            const destination = redirectMap[user.role] || 'dashboard.html';
+            setTimeout(() => {
+              window.location.href = destination;
+            }, 900);
+          } catch (error) {
+            console.error('Login error:', error);
+            if (error instanceof TypeError) {
+              showMessage('Cannot reach the RootEd server. Please ensure it is running and try again.', true);
+            } else {
+              showMessage(error.message, true);
+            }
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

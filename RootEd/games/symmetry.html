@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Symmetry Solver - Phaser.js Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background-color: #202040;
+      font-family: Arial, sans-serif;
+      user-select: none;
+    }
+    #game-container {
+      margin: auto;
+      width: 900px;
+      height: 600px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script>
+    const config = {
+      type: Phaser.AUTO,
+      width: 900,
+      height: 600,
+      backgroundColor: '#202040',
+      parent: 'game-container',
+      scene: {
+        preload: preload,
+        create: create,
+        update: update,
+      }
+    };
+
+    const game = new Phaser.Game(config);
+
+    let leftGroup;
+    let rightSlots;
+    let draggableGroup;
+    let draggedPiece = null;
+    let offsetX, offsetY;
+    let snapTolerance = 40;
+
+    // Pieces data: including color and type, positions on left half
+    const piecesData = [
+      { type: 'circle', x: 150, y: 150, color: 0xff6666 },
+      { type: 'rect',  x: 150, y: 250, width: 60, height: 60, color: 0x66ff66 },
+      { type: 'triangle', x: 150, y: 350, size: 60, color: 0x6666ff },
+      { type: 'circle', x: 150, y: 450, color: 0xffff66 }
+    ];
+
+    // Target slots mirrored on right side with matching colors and types
+    const targetPositions = [
+      { x: 750, y: 150, type: 'circle', color: 0xff6666 },
+      { x: 750, y: 250, type: 'rect', color: 0x66ff66 },
+      { x: 750, y: 350, type: 'triangle', color: 0x6666ff },
+      { x: 750, y: 450, type: 'circle', color: 0xffff66 }
+    ];
+
+    function preload() {
+      // No external assets
+    }
+
+    function create() {
+      this.add.line(0, 0, 450, 50, 450, 550, 0xffffff, 0.5).setLineWidth(2);
+
+      leftGroup = this.add.group();
+      piecesData.forEach(piece => {
+        let shape = createShape(this, piece);
+        leftGroup.add(shape);
+      });
+
+      rightSlots = this.add.group();
+      targetPositions.forEach(slot => {
+        let outline = createShape(this, { ...slot, alpha: 0.3 });
+        outline.isSlot = true;
+        rightSlots.add(outline);
+      });
+
+      draggableGroup = this.add.group();
+      // Draggable pieces start bottom right
+      const startX = 600;
+      const startY = 500;
+      const gapX = 80;
+
+      piecesData.forEach((piece, index) => {
+        let dragShape = createShape(this, {
+          ...piece,
+          x: startX + index * gapX,
+          y: startY,
+          alpha: 1
+        });
+        dragShape.setInteractive(new Phaser.Geom.Rectangle(-30, -30, 60, 60), Phaser.Geom.Rectangle.Contains);
+        this.input.setDraggable(dragShape);
+        draggableGroup.add(dragShape);
+      });
+
+      this.input.on('dragstart', (pointer, gameObject) => {
+        draggedPiece = gameObject;
+        offsetX = pointer.x - gameObject.x;
+        offsetY = pointer.y - gameObject.y;
+        draggedPiece.setDepth(10);
+      });
+
+      this.input.on('drag', (pointer, gameObject) => {
+        gameObject.x = pointer.x - offsetX;
+        gameObject.y = pointer.y - offsetY;
+      });
+
+      this.input.on('dragend', (pointer, gameObject) => {
+        let snapped = false;
+        rightSlots.getChildren().forEach(slot => {
+          const distance = Phaser.Math.Distance.Between(gameObject.x, gameObject.y, slot.x, slot.y);
+          // Snap only if distance is close AND type & color match
+          if (distance < snapTolerance
+            && gameObject.type === slot.type
+            && gameObject.fillColor === slot.fillColor) {
+            gameObject.x = slot.x;
+            gameObject.y = slot.y;
+            snapped = true;
+          }
+        });
+        if (!snapped) {
+          gameObject.x = gameObject.input.dragStartX;
+          gameObject.y = gameObject.input.dragStartY;
+        }
+        draggedPiece.setDepth(1);
+        draggedPiece = null;
+        checkWin();
+      });
+
+      this.add.text(10, 10, 'Drag shapes from bottom right to complete the symmetrical pattern.', {
+        fontSize: '18px',
+        fill: '#ffffff'
+      });
+
+      this.winText = null;
+    }
+
+    function createShape(scene, config) {
+      let shape;
+      switch (config.type) {
+        case 'circle':
+          shape = scene.add.circle(config.x, config.y, 30, config.color, config.alpha ?? 1);
+          shape.type = 'circle';
+          shape.fillColor = config.color;
+          break;
+        case 'rect':
+          shape = scene.add.rectangle(config.x, config.y, config.width, config.height, config.color, config.alpha ?? 1);
+          shape.type = 'rect';
+          shape.fillColor = config.color;
+          break;
+        case 'triangle':
+          let graphics = scene.add.graphics({ fillStyle: { color: config.color, alpha: config.alpha ?? 1 } });
+          let path = new Phaser.Geom.Triangle.BuildEquilateral(config.x, config.y + config.size / 2, config.size);
+          graphics.fillTriangleShape(path);
+          shape = scene.add.container(0, 0, [graphics]);
+          shape.x = config.x;
+          shape.y = config.y;
+          shape.type = 'triangle';
+          shape.fillColor = config.color;
+          break;
+        default:
+          shape = scene.add.rectangle(config.x, config.y, 60, 60, config.color);
+          shape.type = 'rect';
+          shape.fillColor = config.color;
+      }
+      return shape;
+    }
+
+    function checkWin() {
+      let win = true;
+      const slots = rightSlots.getChildren();
+      slots.forEach(slot => {
+        let placed = false;
+        draggableGroup.getChildren().forEach(piece => {
+          // Match position approximately and type/color exactly
+          const posMatch = Phaser.Math.Fuzzy.Equal(piece.x, slot.x, 5) && Phaser.Math.Fuzzy.Equal(piece.y, slot.y, 5);
+          if (posMatch && piece.type === slot.type && piece.fillColor === slot.fillColor) {
+            placed = true;
+          }
+        });
+        if (!placed) win = false;
+      });
+
+      if (win) {
+        const scene = game.scene.scenes[0];
+        if (!scene.winText) {
+          scene.winText = scene.add.text(450, 20, 'You solved it! Perfect symmetry!', {
+            fontSize: '24px',
+            fill: '#00ff00',
+            fontStyle: 'bold'
+          }).setOrigin(0.5, 0);
+        }
+      }
+    }
+
+    function update() {
+      // No continuous updates required
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gravitational Orbiter Game</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+<style>
+  body { margin: 0; overflow: hidden; background-color: black; }
+  #massInput { position: absolute; display: none; }
+  #launchButton { position: absolute; top: 10px; left: 10px; z-index: 1000; }
+</style>
+</head>
+<body>
+<button id="launchButton">Launch Satellite</button>
+<input type="range" id="massInput" min="10" max="100" value="20" />
+<script>
+class Planet {
+  constructor(scene, x, y, mass) {
+    this.scene = scene;
+    this.x = x;
+    this.y = y;
+    this.mass = mass;
+    this.radius = Math.sqrt(mass) * 5;
+    this.graphics = scene.add.graphics();
+    this.draw();
+  }
+  draw() {
+    this.graphics.clear();
+    this.graphics.fillStyle(0x3498db, 1);
+    this.graphics.fillCircle(this.x, this.y, this.radius);
+  }
+  setMass(mass) {
+    this.mass = mass;
+    this.radius = Math.sqrt(mass) * 5;
+    this.draw();
+  }
+}
+
+class Satellite {
+  constructor(scene, x, y) {
+    this.scene = scene;
+    this.x = x;
+    this.y = y;
+    this.velocity = new Phaser.Math.Vector2(0, 0);
+    this.graphics = scene.add.graphics();
+    this.radius = 8;
+    this.draw();
+  }
+  draw() {
+    this.graphics.clear();
+    this.graphics.fillStyle(0xffffff, 1);
+    this.graphics.fillCircle(this.x, this.y, this.radius);
+  }
+  updatePosition() {
+    this.x += this.velocity.x;
+    this.y += this.velocity.y;
+    this.draw();
+  }
+  applyForce(force) {
+    let acceleration = force.clone().scale(1 / 1); // Satellite mass = 1 unit for simplicity
+    this.velocity.add(acceleration);
+  }
+}
+
+const config = {
+  type: Phaser.AUTO,
+  width: window.innerWidth,
+  height: window.innerHeight,
+  backgroundColor: '#000000',
+  scene: {
+    preload: preload,
+    create: create,
+    update: update
+  }
+};
+
+const G = 0.1; // Gravitational constant (tweakable)
+let planets = [];
+let satellite = null;
+let draggingPlanet = null;
+let massInput = null;
+let launchButton = null;
+let satelliteLaunched = false;
+let startingPoint = { x: 100, y: 300 };
+
+const game = new Phaser.Game(config);
+
+function preload() {}
+
+function create() {
+  const scene = this;
+
+  // Draw starry background
+  let stars = scene.add.graphics();
+  stars.fillStyle(0xffffff, 1);
+  for (let i = 0; i < 200; i++) {
+    stars.fillCircle(Phaser.Math.Between(0, config.width), Phaser.Math.Between(0, config.height), 1);
+  }
+
+  massInput = document.getElementById('massInput');
+  launchButton = document.getElementById('launchButton');
+  launchButton.style.top = '10px';
+  launchButton.style.left = '10px';
+
+  massInput.style.top = '-100px'; // Hide initially
+  massInput.style.left = '-100px';
+
+  // Input event handlers
+  massInput.addEventListener('input', () => {
+    if (draggingPlanet) {
+      draggingPlanet.setMass(parseInt(massInput.value));
+    }
+  });
+
+  launchButton.addEventListener('click', () => {
+    if (satellite === null) {
+      satellite = new Satellite(scene, startingPoint.x, startingPoint.y);
+      satelliteLaunched = true;
+    }
+  });
+
+  // Place a planet on click and allow drag to move
+  scene.input.on('pointerdown', pointer => {
+    if (!satelliteLaunched) {
+      const planet = new Planet(scene, pointer.x, pointer.y, parseInt(massInput.value));
+      planets.push(planet);
+      draggingPlanet = planet;
+      massInput.style.display = 'block';
+      massInput.style.top = pointer.y + 'px';
+      massInput.style.left = pointer.x + 'px';
+      massInput.value = planet.mass;
+    }
+  });
+
+  scene.input.on('pointermove', pointer => {
+    if (draggingPlanet) {
+      draggingPlanet.x = pointer.x;
+      draggingPlanet.y = pointer.y;
+      draggingPlanet.draw();
+      massInput.style.top = pointer.y + 'px';
+      massInput.style.left = pointer.x + 'px';
+    }
+  });
+
+  scene.input.on('pointerup', pointer => {
+    draggingPlanet = null;
+    massInput.style.display = 'none';
+  });
+}
+
+function update() {
+  if (satelliteLaunched && satellite) {
+    let netForce = new Phaser.Math.Vector2(0, 0);
+    planets.forEach(planet => {
+      let direction = new Phaser.Math.Vector2(planet.x - satellite.x, planet.y - satellite.y);
+      let distanceSq = direction.lengthSq();
+      if (distanceSq < (planet.radius + satellite.radius) ** 2) {
+        // Collision detected - reset satellite
+        satelliteLaunched = false;
+        satellite.graphics.clear();
+        satellite = null;
+        return;
+      }
+      let distance = Math.sqrt(distanceSq);
+      direction.normalize();
+      let forceMagnitude = (G * planet.mass) / distanceSq;
+      let force = direction.scale(forceMagnitude);
+      netForce.add(force);
+    });
+    satellite.applyForce(netForce);
+    satellite.updatePosition();
+  }
+}
+</script>
+</body>
+</html>

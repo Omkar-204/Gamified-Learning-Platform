@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Learning Adventures - RootEd</title>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* Custom styles to complement Tailwind CSS and match the design */
+      body {
+        background-color: #f8fbf6; /* A very light green-tinted background */
+        font-family: "Poppins", sans-serif;
+        color: #4b5563; /* Default text color */
+      }
+
+      .text-brand-green {
+        color: #2e7d32;
+      }
+      .bg-brand-green {
+        background-color: #4caf50;
+      }
+      .hover\:bg-brand-green-dark:hover {
+        background-color: #2e7d32;
+      }
+      .text-brand-green-dark {
+        color: #166534;
+      }
+
+      .quest-card {
+        background-color: white;
+        border-radius: 1.25rem; /* 20px */
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        overflow: hidden;
+      }
+
+      .quest-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      /* Custom background colors for cards */
+      .bg-card-red {
+        background-color: #fef2f2;
+      } /* Red-50 */
+      .bg-card-blue {
+        background-color: #eff6ff;
+      } /* Blue-50 */
+      .bg-card-purple {
+        background-color: #faf5ff;
+      } /* Purple-50 */
+
+      /* Custom tag styles */
+      .tag {
+        font-size: 0.75rem; /* 12px */
+        font-weight: 500;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+      }
+
+      .tag-math {
+        background-color: #d1fae5;
+        color: #065f46;
+      } /* Green-100 / Green-800 */
+      .tag-science {
+        background-color: #dbeafe;
+        color: #1e40af;
+      } /* Blue-100 / Blue-800 */
+      .tag-tech {
+        background-color: #f3e8ff;
+        color: #5b21b6;
+      } /* Purple-100 / Purple-700 */
+
+      /* Custom button styles */
+      .btn-start-quest {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        color: white;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition: background-color 0.3s ease;
+      }
+
+      .btn-math {
+        background-color: #f87171;
+      } /* Red-400 */
+      .btn-math:hover {
+        background-color: #ef4444;
+      } /* Red-500 */
+
+      .btn-science {
+        background-color: #60a5fa;
+      } /* Blue-400 */
+      .btn-science:hover {
+        background-color: #3b82f6;
+      } /* Blue-500 */
+
+      .btn-tech {
+        background-color: #a78bfa;
+      } /* Purple-400 */
+      .btn-tech:hover {
+        background-color: #8b5cf6;
+      } /* Purple-500 */
+    </style>
+  </head>
+  <body class="antialiased">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+      <nav
+        class="container mx-auto px-6 py-3 flex justify-between items-center"
+      >
+        <a href="index.html" class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-brand-green rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-leaf text-white text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold text-brand-green">RootEd</span>
+        </a>
+        <div class="hidden md:flex items-center space-x-6">
+          <a href="#" class="text-gray-600 hover:text-brand-green" data-translate="dashboard">Dashboard</a>
+          <a
+            href="#"
+            class="text-gray-600 hover:text-brand-green font-semibold border-b-2 border-green-500 pb-1"
+            data-translate="courses"
+            >Courses</a
+          >
+          <a href="#" class="text-gray-600 hover:text-brand-green" data-translate="progress">Progress</a>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button
+            id="change-language-btn"
+            class="text-sm bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-200 transition"
+            data-translate="changeLanguage"
+          >
+            Change Language
+          </button>
+          <button
+            type="button"
+            class="text-sm bg-brand-green text-white px-5 py-2 rounded-lg font-semibold hover:bg-brand-green-dark transition"
+             data-translate="signIn"
+            id="sign-in-btn"
+          >
+            <i class="fas fa-user-circle mr-2"></i>Sign In/Sign Up
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12 md:py-16">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-brand-green-dark mb-4" data-translate="mainHeading">
+          Your Learning Adventures
+        </h1>
+        <p class="text-lg md:text-xl text-gray-500 max-w-3xl mx-auto" data-translate="subHeading">
+          Embark on exciting educational quests and unlock the power of
+          knowledge!
+        </p>
+      </div>
+
+      <!-- Quests Grid -->
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10"
+      >
+        <!-- Card 1: The Great Harvest Division -->
+        <div class="quest-card flex flex-col">
+          <div class="p-6 bg-card-red flex-grow">
+            <img
+              src="https://placehold.co/100x100/FEE2E2/DC2626?text=Farmer"
+              alt="The Great Harvest Division"
+              class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-white shadow-md"
+            />
+            <h3 class="text-xl font-bold text-gray-800 text-center mb-2" data-translate="quest1Title">
+              The Great Harvest Division
+            </h3>
+            <p class="text-gray-600 text-center text-sm mb-4" data-translate="quest1Desc">
+              Help Farmer Ram divide his land and crops fairly using fractions.
+            </p>
+            <div class="flex justify-between items-center text-sm">
+              <span class="tag tag-math" data-translate="tagMath">Mathematics</span>
+              <div class="flex items-center gap-1 text-yellow-500 font-bold">
+                <i class="fas fa-star"></i>
+                <span>4.8</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-white">
+            <button onclick="window.location.href='story_quest.html'" class="btn-start-quest btn-math" data-translate="startQuest">Start Quest</button>
+          </div>
+        </div>
+
+        <!-- Card 2: Purify the River -->
+        <div class="quest-card flex flex-col">
+          <div class="p-6 bg-card-blue flex-grow">
+            <img
+              src="https://placehold.co/100x100/E0F2FE/0284C7?text=River"
+              alt="Purify the River"
+              class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-white shadow-md"
+            />
+            <h3 class="text-xl font-bold text-gray-800 text-center mb-2" data-translate="quest2Title">
+              Purify the River
+            </h3>
+            <p class="text-gray-600 text-center text-sm mb-4" data-translate="quest2Desc">
+              A science quest to understand water cycles and purification
+              methods.
+            </p>
+            <div class="flex justify-between items-center text-sm">
+              <span class="tag tag-science" data-translate="tagScience">Science</span>
+              <div class="flex items-center gap-1 text-yellow-500 font-bold">
+                <i class="fas fa-star"></i>
+                <span>4.5</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-white">
+            <button class="btn-start-quest btn-science" data-translate="startQuest">Start Quest</button>
+          </div>
+        </div>
+
+        <!-- Card 3: Build a Windmill -->
+        <div class="quest-card flex flex-col">
+          <div class="p-6 bg-card-purple flex-grow">
+            <img
+              src="https://placehold.co/100x100/F5F3FF/7C3AED?text=Windmill"
+              alt="Build a Windmill"
+              class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-white shadow-md"
+            />
+            <h3 class="text-xl font-bold text-gray-800 text-center mb-2" data-translate="quest3Title">
+              Build a Windmill
+            </h3>
+            <p class="text-gray-600 text-center text-sm mb-4" data-translate="quest3Desc">
+              A technology challenge to learn about simple machines and
+              engineering.
+            </p>
+            <div class="flex justify-between items-center text-sm">
+              <span class="tag tag-tech" data-translate="tagTech">Technology</span>
+              <div class="flex items-center gap-1 text-yellow-500 font-bold">
+                <i class="fas fa-star"></i>
+                <span>4.9</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-white">
+            <button class="btn-start-quest btn-tech" data-translate="startQuest">Start Quest</button>
+          </div>
+        </div>
+
+        </div>
+      </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const translations = {
+                "en": {
+                    "dashboard": "Dashboard", "courses": "Courses", "progress": "Progress", "changeLanguage": "Change Language", "signIn": "Sign In/Sign Up",
+                    "mainHeading": "Your Learning Adventures", "subHeading": "Embark on exciting educational quests and unlock the power of knowledge!",
+                    "quest1Title": "The Great Harvest Division", "quest1Desc": "Help Farmer Ram divide his land and crops fairly using fractions.",
+                    "quest2Title": "Purify the River", "quest2Desc": "A science quest to understand water cycles and purification methods.",
+                    "quest3Title": "Build a Windmill", "quest3Desc": "A technology challenge to learn about simple machines and engineering.",
+                    "tagMath": "Mathematics", "tagScience": "Science", "tagTech": "Technology", "startQuest": "Start Quest"
+                },
+                "hi": {
+                    "dashboard": "डैशबोर्ड", "courses": "कोर्स", "progress": "प्रगति", "changeLanguage": "भाषा बदलें", "signIn": "साइन इन/साइन अप करें",
+                    "mainHeading": "आपके सीखने के रोमांच", "subHeading": "रोमांचक शैक्षिक खोजों पर निकलें और ज्ञान की शक्ति को अनलॉक करें!",
+                    "quest1Title": "महान फसल विभाजन", "quest1Desc": "भिन्नों का उपयोग करके किसान राम को उसकी भूमि और फसलों को निष्पक्ष रूप से विभाजित करने में मदद करें।",
+                    "quest2Title": "नदी को शुद्ध करें", "quest2Desc": "जल चक्र और शुद्धिकरण विधियों को समझने के लिए एक विज्ञान खोज।",
+                    "quest3Title": "एक पवनचक्की बनाएँ", "quest3Desc": "सरल मशीनों और इंजीनियरिंग के बारे में जानने के लिए एक प्रौद्योगिकी चुनौती।",
+                    "tagMath": "गणित", "tagScience": "विज्ञान", "tagTech": "प्रौद्योगिकी", "startQuest": "खोज शुरू करें"
+                },
+                "or": {
+                    "dashboard": "ଡ୍ୟାଶବୋର୍ଡ", "courses": "କୋର୍ସ", "progress": "ପ୍ରଗତି", "changeLanguage": "ଭାଷା ବଦଳାନ୍ତୁ", "signIn": "ସାଇନ୍ ଇନ୍/ସାଇନ୍ ଅପ୍ କରନ୍ତୁ",
+                    "mainHeading": "ଆପଣଙ୍କ ଶିକ୍ଷଣୀୟ ଦୁଃସାହସିକ କାର୍ଯ୍ୟ", "subHeading": "ଉତ୍ତେଜକ ଶିକ୍ଷଣୀୟ ଅନୁସନ୍ଧାନରେ ଆରମ୍ଭ କରନ୍ତୁ ଏବଂ ଜ୍ଞାନର ଶକ୍ତିକୁ ଅନଲକ୍ କରନ୍ତୁ!",
+                    "quest1Title": "ମହାନ ଫସଲ ବିଭାଜନ", "quest1Desc": "ଭଗ୍ନାଂଶ ବ୍ୟବହାର କରି କୃଷକ ରାମଙ୍କୁ ତାଙ୍କ ଜମି ଓ ଫସଲକୁ ନ୍ୟାୟପୂର୍ଣ୍ଣ ଭାବରେ ବିଭାଜନ କରିବାରେ ସାହାଯ୍ୟ କରନ୍ତୁ।",
+                    "quest2Title": "ନଦୀକୁ ଶୁଦ୍ଧ କରନ୍ତୁ", "quest2Desc": "ଜଳ ଚକ୍ର ଏବଂ ଶୁଦ୍ଧୀକରଣ ପଦ୍ଧତି ବୁଝିବା ପାଇଁ ଏକ ବିଜ୍ଞାନ ଅନୁସନ୍ଧାନ।",
+                    "quest3Title": "ଏକ ପବନଚକି ନିର୍ମାଣ କରନ୍ତୁ", "quest3Desc": "ସରଳ ଯନ୍ତ୍ର ଏବଂ ଇଞ୍ଜିନିୟରିଂ ବିଷୟରେ ଜାଣିବା ପାଇଁ ଏକ ପ୍ରଯୁକ୍ତିବିଦ୍ୟା ଆହ୍ୱାନ।",
+                    "tagMath": "ଗଣିତ", "tagScience": "ବିଜ୍ଞାନ", "tagTech": "ପ୍ରଯୁକ୍ତିବିଦ୍ୟା", "startQuest": "ଅନୁସନ୍ଧାନ ଆରମ୍ଭ କରନ୍ତୁ"
+                }
+            };
+
+            const languages = ['en', 'hi', 'or'];
+            let currentLanguage = localStorage.getItem('courseLanguage') || 'en';
+
+            function updateLanguage(lang) {
+                if (!languages.includes(lang)) lang = 'en';
+                const translation = translations[lang];
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    const key = el.getAttribute('data-translate');
+                    if (translation[key]) {
+                        el.textContent = translation[key];
+                    }
+                });
+                document.documentElement.lang = lang;
+                currentLanguage = lang;
+                localStorage.setItem('courseLanguage', lang);
+            }
+
+            function toggleLanguage() {
+                const currentIndex = languages.indexOf(currentLanguage);
+                const nextIndex = (currentIndex + 1) % languages.length;
+                updateLanguage(languages[nextIndex]);
+            }
+
+            document.getElementById('change-language-btn').addEventListener('click', toggleLanguage);
+            document.getElementById('sign-in-btn').addEventListener('click', () => {
+              window.location.href = 'login.html';
+            });
+            updateLanguage(currentLanguage);
+
+            const questButtons = document.querySelectorAll(".btn-start-quest");
+            questButtons.forEach((button) => {
+              button.addEventListener("click", () => {
+                const questTitle = button
+                  .closest(".quest-card")
+                  .querySelector("h3").textContent;
+                console.log(`Starting quest: ${questTitle.trim()}`);
+                alert(`Starting quest: ${questTitle.trim()}!`);
+              });
+            });
+        });
+    </script>
+  </body>
+</html>

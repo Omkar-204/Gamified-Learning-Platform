@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Separation Station - Phaser Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+    <style>
+        body { margin: 0; background: #f0f0f0; font-family: Arial, sans-serif; }
+        #game-container { margin: 0 auto; display: block; position: relative; width: 800px; height: 600px; }
+        #tool-menu { margin-top: 10px; display: flex; justify-content: center; gap: 15px;}
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        #feedback { text-align: center; font-size: 18px; margin-top: 15px; height: 24px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div style="display:flex; width: 1150px; margin: 0 auto; padding-top: 10px;">
+        <div id="game-container"></div>
+        <div id="explanation-box" style="width: 330px; height: 600px; margin-left: 20px; 
+            background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; 
+            color: #333; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.4; overflow-y: auto;">
+            <!-- Initially blank -->
+        </div>
+    </div>
+    <div id="tool-menu">
+        <button data-tool="magnet">Magnet</button>
+        <button data-tool="sieve">Sieve</button>
+        <button data-tool="filter">Filter</button>
+        <button data-tool="decant">Decant</button>
+        <button data-tool="evaporate">Evaporate</button>
+    </div>
+    <div id="feedback"></div>
+
+<script>
+class SeparationStation extends Phaser.Scene {
+    constructor() {
+        super('SeparationStation');
+    }
+
+    preload() {
+        // No images to preload
+    }
+
+    create() {
+        this.width = this.sys.game.config.width;
+        this.height = this.sys.game.config.height;
+
+        this.levels = [
+            {
+                description: "Sand and Iron Filings",
+                components: [
+                    {type: 'sand', color: 0xD2B48C, shape: 'circle', count: 40},
+                    {type: 'iron', color: 0x444444, shape: 'triangle', count: 20}
+                ],
+                correctTool: 'magnet'
+            },
+            {
+                description: "Salt and Water",
+                components: [
+                    {type: 'salt', color: 0xFFFFFF, shape: 'circle', count: 50},
+                    {type: 'water', color: 0x4CA3DD, shape: 'square', count: 50}
+                ],
+                correctTool: 'evaporate'
+            },
+            {
+                description: "Sand and Water",
+                components: [
+                    {type: 'sand', color: 0xD2B48C, shape: 'circle', count: 40},
+                    {type: 'water', color: 0x4CA3DD, shape: 'square', count: 40}
+                ],
+                correctTool: 'decant'
+            },
+            {
+                description: "Sand and Gravel",
+                components: [
+                    {type: 'gravel', color: 0x6B4226, shape: 'square', count: 30},
+                    {type: 'sand', color: 0xD2B48C, shape: 'circle', count: 40}
+                ],
+                correctTool: 'sieve'
+            },
+            {
+                description: "Water and Mud",
+                components: [
+                    {type: 'mud', color: 0x654321, shape: 'triangle', count: 40},
+                    {type: 'water', color: 0x4CA3DD, shape: 'square', count: 40}
+                ],
+                correctTool: 'filter'
+            },
+        ];
+
+        this.explanations = {
+            'Sand and Iron Filings': {
+                magnet: "Iron filings are magnetic and can be separated from sand using a magnet, which attracts only the iron particles leaving the sand behind.",
+                sieve: "A sieve doesn't separate iron filings from sand because both can pass or get stuck depending on size.",
+                filter: "Filtering is not suitable because both components are solids.",
+                decant: "Decantation cannot separate these solids effectively.",
+                evaporate: "Evaporation doesn't apply to solid-solid mixtures."
+            },
+            'Salt and Water': {
+                evaporate: "Salt dissolves in water; evaporation removes water as vapor leaving salt behind.",
+                magnet: "Magnetism doesn't affect salt or water.",
+                sieve: "Sieving can't separate dissolved salt and water.",
+                filter: "Filtering won't separate salt that's dissolved.",
+                decant: "Decanting won't separate dissolved substances."
+            },
+            'Sand and Water': {
+                decant: "Sand being heavier settles down; water can be carefully poured off by decantation.",
+                magnet: "Magnet does not affect sand or water.",
+                sieve: "Sieving is ineffective because sand is mixed in water.",
+                filter: "Filtering can separate but is not chosen here.",
+                evaporate: "Evaporation removes water but is slower than decantation."
+            },
+            'Sand and Gravel': {
+                sieve: "Sand and gravel differ in size; a sieve lets sand pass and retains gravel.",
+                magnet: "Magnet not relevant here.",
+                filter: "Filtering solids of different sizes isn't practical.",
+                decant: "Decanting liquids only, not solids.",
+                evaporate: "Not applicable."
+            },
+            'Water and Mud': {
+                filter: "Filtration removes mud particles from water, leaving clear water behind.",
+                magnet: "Not relevant.",
+                sieve: "Not appropriate for liquids.",
+                decant: "Decanting is less effective than filtering.",
+                evaporate: "Evaporation removes water but does not separate mud as effectively."
+            }
+        };
+
+        this.currentLevelIndex = 0;
+        this.canSelect = true;
+
+        this.createMix();
+        this.createText();
+        // Explanation box stays initially blank, no call here
+        this.setupInput();
+    }
+
+    createText() {
+        this.title = this.add.text(this.width/2, 20, `Mixture: ${this.levels[this.currentLevelIndex].description}`, {
+            fontSize: '24px',
+            color: '#000'
+        });
+        this.title.setOrigin(0.5, 0.5);
+
+        this.instructionText = this.add.text(this.width/2, this.height - 60, 'Choose the correct tool to separate the mixture.', {
+            fontSize: '18px',
+            color: '#000'
+        });
+        this.instructionText.setOrigin(0.5, 0.5);
+    }
+
+    createMix() {
+        if(this.shapesGroup) {
+            this.shapesGroup.clear(true, true);
+        }
+
+        this.shapesGroup = this.add.group();
+        this.items = [];
+
+        let level = this.levels[this.currentLevelIndex];
+
+        level.components.forEach(comp => {
+            for(let i = 0; i < comp.count; i++) {
+                let x = Phaser.Math.Between(100, this.width - 100);
+                let y = Phaser.Math.Between(100, this.height - 150);
+
+                let shape = this.createShape(x, y, comp.color, comp.shape);
+                shape.componentType = comp.type;
+                this.items.push(shape);
+                this.shapesGroup.add(shape);
+            }
+        });
+
+        // Clear explanation box when new mixture loads
+        document.getElementById('explanation-box').innerHTML = '';
+    }
+
+    createShape(x, y, color, shapeType) {
+        let graphics = this.add.graphics({ fillStyle: { color: color } });
+
+        if(shapeType === 'circle') {
+            graphics.fillCircle(0, 0, 8);
+        } else if(shapeType === 'square') {
+            graphics.fillRect(-8, -8, 16, 16);
+        } else if(shapeType === 'triangle') {
+            graphics.fillTriangle(-8, 8, 8, 8, 0, -8);
+        }
+        graphics.x = x;
+        graphics.y = y;
+
+        return graphics;
+    }
+
+    setupInput() {
+        let buttons = document.querySelectorAll('#tool-menu button');
+        let feedbackDiv = document.getElementById('feedback');
+        let explanationDiv = document.getElementById('explanation-box');
+
+        buttons.forEach(button => {
+            button.onclick = () => {
+                if(!this.canSelect) return;
+                this.canSelect = false;
+
+                let selectedTool = button.getAttribute('data-tool');
+                let mixtureName = this.levels[this.currentLevelIndex].description;
+
+                if(this.explanations[mixtureName][selectedTool]) {
+                    explanationDiv.innerHTML = `<strong>${selectedTool.charAt(0).toUpperCase() + selectedTool.slice(1)}</strong><br><br>` +
+                        this.explanations[mixtureName][selectedTool];
+                } else {
+                    explanationDiv.innerHTML = `<strong>${selectedTool.charAt(0).toUpperCase() + selectedTool.slice(1)}</strong><br><br>` +
+                        'No explanation available for this tool.';
+                }
+
+                let correctTool = this.levels[this.currentLevelIndex].correctTool;
+                if(selectedTool === correctTool) {
+                    feedbackDiv.textContent = 'Correct! The mixture is separated.';
+                    this.handleCorrectTool(selectedTool);
+                } else {
+                    feedbackDiv.textContent = 'Wrong tool. Try again!';
+                    this.time.delayedCall(1500, () => {
+                        feedbackDiv.textContent = '';
+                        this.canSelect = true;
+                    });
+                }
+            };
+        });
+    }
+
+    handleCorrectTool(tool) {
+        let feedbackDiv = document.getElementById('feedback');
+
+        if(tool === 'magnet') {
+            this.separateTypeWithEffect('iron');
+        } else if(tool === 'sieve') {
+            this.separateTypeWithEffect('sand');
+        } else if(tool === 'filter') {
+            this.separateTypeWithEffect('mud');
+        } else if(tool === 'decant') {
+            this.separateTypeWithEffect('water');
+        } else if(tool === 'evaporate') {
+            this.separateTypeWithEffect('water');
+        }
+    }
+
+    separateTypeWithEffect(type) {
+        let itemsToRemove = this.items.filter(item => item.componentType === type);
+        let total = itemsToRemove.length;
+        let removedCount = 0;
+
+        itemsToRemove.forEach((item, index) => {
+            this.tweens.add({
+                targets: item,
+                alpha: 0,
+                y: item.y - 50,
+                duration: 800,
+                delay: index * 50,
+                onComplete: () => {
+                    item.destroy();
+                    removedCount++;
+                    if(removedCount === total) {
+                        this.afterSeparation();
+                    }
+                }
+            });
+        });
+
+        let otherItems = this.items.filter(item => item.componentType !== type);
+        otherItems.forEach(item => {
+            this.tweens.add({
+                targets: item,
+                y: item.y + 10,
+                duration: 700
+            });
+        });
+    }
+
+    afterSeparation() {
+        let feedbackDiv = document.getElementById('feedback');
+        this.currentLevelIndex++;
+
+        if(this.currentLevelIndex >= this.levels.length) {
+            feedbackDiv.textContent = 'Congratulations! All mixtures separated.';
+            this.time.delayedCall(3000, () => {
+                feedbackDiv.textContent = '';
+                this.currentLevelIndex = 0;
+                this.createMix();
+                this.title.setText(`Mixture: ${this.levels[this.currentLevelIndex].description}`);
+                // Clear explanation on reset
+                document.getElementById('explanation-box').innerHTML = '';
+                this.canSelect = true;
+            });
+        } else {
+            feedbackDiv.textContent = 'Next mixture loading...';
+            this.time.delayedCall(2000, () => {
+                feedbackDiv.textContent = '';
+                this.createMix();
+                this.title.setText(`Mixture: ${this.levels[this.currentLevelIndex].description}`);
+                // Clear explanation on next level
+                document.getElementById('explanation-box').innerHTML = '';
+                this.canSelect = true;
+            });
+        }
+    }
+}
+
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    backgroundColor: '#ffffff',
+    parent: 'game-container',
+    scene: SeparationStation
+};
+
+const game = new Phaser.Game(config);
+
+</script>
+</body>
+</html>

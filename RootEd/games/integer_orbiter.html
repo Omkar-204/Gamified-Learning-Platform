@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Integer Orbiter - Phaser.js Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background-color: #1a1a2d;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #game-container {
+      margin: auto;
+      width: 800px;
+      height: 600px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script>
+    const config = {
+      type: Phaser.AUTO,
+      width: 800,
+      height: 600,
+      backgroundColor: '#1a1a2d',
+      parent: 'game-container',
+      physics: {
+        default: 'arcade',
+        arcade: {
+          gravity: { y: 0 },
+          debug: false
+        }
+      },
+      scene: {
+        preload: preload,
+        create: create,
+        update: update
+      }
+    };
+
+    const game = new Phaser.Game(config);
+
+    let orbiter;
+    let cursors;
+    let numbersGroup;
+    let collectedText;
+    let targetText;
+    let infoText;
+    let targetValue = 10;  // Target sum to achieve
+    let collectedValues = [];
+    let completed = false;
+
+    const numbersData = [3, -2, 5, -1, 4, -3, 6, -4, 7, -5];
+
+    function preload() {
+      // No external assets
+    }
+
+    function create() {
+      orbiter = this.add.circle(400, 300, 20, 0x00ffcc);
+      this.physics.add.existing(orbiter);
+      orbiter.body.setCollideWorldBounds(true);
+      orbiter.body.setCircle(20);
+
+      numbersGroup = this.physics.add.group();
+
+      numbersData.forEach((num) => {
+        let x = Phaser.Math.Between(50, 750);
+        let y = Phaser.Math.Between(50, 550);
+        let bgColor = num > 0 ? 0x44ff44 : 0xff4444;
+        // Create rectangle with physics body for collisions
+        let numRect = this.add.rectangle(x, y, 40, 40, bgColor).setOrigin(0.5);
+        this.physics.add.existing(numRect);
+        numRect.body.setImmovable(true);
+        numRect.numValue = num;
+        numbersGroup.add(numRect);
+        // Add text on top (display only, no physics)
+        this.add.text(x, y, String(num), { fontSize: '24px', fill: '#000' }).setOrigin(0.5);
+      });
+
+      this.physics.add.overlap(orbiter, numbersGroup, collectNumber, null, this);
+
+      cursors = this.input.keyboard.createCursorKeys();
+
+      collectedText = this.add.text(10, 10, 'Collected: ', { fontSize: '20px', fill: '#ffffff' });
+      targetText = this.add.text(10, 40, 'Target Value: ' + targetValue, { fontSize: '20px', fill: '#ffffff' });
+      infoText = this.add.text(10, 70, 'Use arrow keys to move orbiter. Collect numbers to reach the target sum.', { fontSize: '16px', fill: '#cccccc' });
+    }
+
+    function update() {
+      if (completed) {
+        orbiter.body.setVelocity(0);
+        return;
+      }
+      let speed = 200;
+      orbiter.body.setVelocity(0);
+
+      if (cursors.left.isDown) {
+        orbiter.body.setVelocityX(-speed);
+      } else if (cursors.right.isDown) {
+        orbiter.body.setVelocityX(speed);
+      }
+      if (cursors.up.isDown) {
+        orbiter.body.setVelocityY(-speed);
+      } else if (cursors.down.isDown) {
+        orbiter.body.setVelocityY(speed);
+      }
+    }
+
+    function collectNumber(orbiter, numRect) {
+      if (completed) return;
+
+      if (numbersGroup.contains(numRect)) {
+        collectedValues.push(numRect.numValue);
+        numRect.destroy();
+        numbersGroup.remove(numRect);
+        updateCollectedText();
+        checkCompletion();
+      }
+    }
+
+    function updateCollectedText() {
+      collectedText.setText('Collected: ' + collectedValues.join(', '));
+    }
+
+    function checkCompletion() {
+      let sum = collectedValues.reduce((a, b) => a + b, 0);
+      if (sum === targetValue) {
+        completed = true;
+        infoText.setText('Success! Target value reached. Refresh the page to play again.');
+      } else if (collectedValues.length === numbersData.length) {
+        completed = true;
+        infoText.setText('No more numbers left. Target not reached. Refresh to try again.');
+      }
+    }
+  </script>
+</body>
+</html>

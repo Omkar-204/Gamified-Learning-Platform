@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ratio Racer - Phaser.js Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background-color: #202040;
+      font-family: Arial, sans-serif;
+      user-select: none;
+    }
+    #game-container {
+      margin: auto;
+      width: 900px;
+      height: 400px;
+      display: block;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script>
+    const questions = [
+      {
+        question: "If a car travels 60 km in 2 hours, how far will it travel in 3 hours?",
+        options: ["80 km", "90 km", "100 km"],
+        answer: "90 km"
+      },
+      {
+        question: "If 4 pencils cost $2, how much do 10 pencils cost?",
+        options: ["$4", "$5", "$6"],
+        answer: "$5"
+      },
+      {
+        question: "A ratio is usually expressed as?",
+        options: ["Difference", "Quotient", "Sum"],
+        answer: "Quotient"
+      },
+      {
+        question: "If a boy runs 100 meters in 20 seconds, how far will he run in 35 seconds at the same speed?",
+        options: ["150 meters", "175 meters", "200 meters"],
+        answer: "175 meters"
+      },
+      {
+        question: "If 3 pens cost $9, how much do 5 pens cost?",
+        options: ["$12", "$15", "$18"],
+        answer: "$15"
+      }
+    ];
+
+    const config = {
+      type: Phaser.AUTO,
+      width: 900,
+      height: 400,
+      backgroundColor: '#101028',
+      parent: 'game-container',
+      scene: {
+        preload: preload,
+        create: create,
+        update: update
+      }
+    };
+
+    let game = new Phaser.Game(config);
+
+    let player;
+    let speed = 200;
+    let boostedSpeed = 400;
+    let slowSpeed = 100;
+    let currentSpeed = speed;
+    let isBoosted = false;
+    let boostTimeEnd = 0;
+    let raceFinished = false;
+
+    let questionText, answerButtons = [], infoText;
+    let currentQuestionIndex = 0;
+
+    function preload() {}
+
+    function create() {
+      // Draw track lines
+      const graphics = this.add.graphics();
+      graphics.lineStyle(4, 0xffffff, 1);
+      for (let i = 50; i <= 350; i += 50) {
+        graphics.lineBetween(0, i, 900, i);
+      }
+
+      // Player car as a rectangle
+      player = this.add.rectangle(50, 200, 60, 30, 0x00ffcc);
+
+      // Show first question
+      questionText = this.add.text(20, 320, "", { fontSize: '22px', fill: '#fff' });
+      infoText = this.add.text(450, 20, '', { fontSize: '32px', fill: '#00ff00' }).setOrigin(0.5);
+      showQuestion.call(this, currentQuestionIndex);
+    }
+
+    function update(time, delta) {
+      if (raceFinished) return;
+
+      // Move player horizontally by currentSpeed * delta seconds
+      player.x += (currentSpeed * delta / 1000);
+
+      // Deactivate boost after duration
+      if (isBoosted && time > boostTimeEnd) {
+        currentSpeed = speed;
+        isBoosted = false;
+      }
+
+      // Finish line
+      if (player.x + player.width/2 >= 900) {
+        finishRace.call(this);
+      }
+    }
+
+    function showQuestion(index) {
+      questionText.setText(questions[index].question);
+      // Remove old answers
+      answerButtons.forEach(btn => btn.destroy());
+      answerButtons = [];
+
+      // Display options as Phaser text buttons
+      questions[index].options.forEach((option, i) => {
+        let btn = this.add.text(40 + i * 220, 360, option, {
+          fontSize: '20px', fill: '#fff', backgroundColor: '#4444aa', padding: { left:10, right:10, top:5, bottom:5 }
+        }).setInteractive();
+        btn.on('pointerover', () => btn.setStyle({ backgroundColor: '#6666cc' }));
+        btn.on('pointerout', () => btn.setStyle({ backgroundColor: '#4444aa' }));
+        btn.on('pointerdown', () => checkAnswer.call(this, option));
+        answerButtons.push(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      answerButtons.forEach(btn => btn.disableInteractive().setStyle({ backgroundColor: '#222244' }));
+      let correct = questions[currentQuestionIndex].answer;
+
+      if (selected === correct) {
+        currentSpeed = boostedSpeed;
+        isBoosted = true;
+        boostTimeEnd = this.time.now + 2000;
+        infoText.setText('Speed Boost!');
+      } else {
+        currentSpeed = slowSpeed;
+        isBoosted = false;
+        boostTimeEnd = this.time.now + 2000;
+        infoText.setText('Slowed Down!');
+      }
+
+      // Next question after delay
+      setTimeout(() => {
+        infoText.setText('');
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          showQuestion.call(this, currentQuestionIndex);
+        } else {
+          // All questions done
+          answerButtons.forEach(btn => btn.destroy());
+          answerButtons = [];
+          questionText.setText('');
+        }
+        currentSpeed = speed;
+      }, 1800);
+    }
+
+    function finishRace() {
+      raceFinished = true;
+      infoText.setText('Race Finished!');
+      questionText.setText('');
+      answerButtons.forEach(btn => btn.destroy());
+    }
+
+  </script>
+</body>
+</html>

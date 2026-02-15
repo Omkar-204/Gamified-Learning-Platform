@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IndexedDB Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    h2 { color: #333; }
+    input, button { margin: 5px; padding: 8px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    td[contenteditable="true"] { background: #fff7d1; }
+  </style>
+</head>
+<body>
+  <h2>IndexedDB User Manager</h2>
+
+  <input id="name" placeholder="Enter Name">
+  <input id="email" placeholder="Enter Email">
+  <button onclick="addUser()">Add User</button>
+  <button onclick="getAllUsers()">Show All Users</button>
+
+  <table id="userTable">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    let db;
+    const request = indexedDB.open("MyWebsiteDB", 1);
+
+    request.onerror = (event) => console.error("DB Error:", event.target.errorCode);
+    request.onsuccess = (event) => { db = event.target.result; };
+    request.onupgradeneeded = (event) => {
+      db = event.target.result;
+      const store = db.createObjectStore("users", { keyPath: "id", autoIncrement: true });
+      store.createIndex("name", "name", { unique: false });
+      store.createIndex("email", "email", { unique: true });
+    };
+
+    function addUser() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      if (!name || !email) return alert("Fill both fields!");
+
+      const tx = db.transaction("users", "readwrite");
+      tx.objectStore("users").add({ name, email }).onsuccess = () => getAllUsers();
+    }
+
+    function getAllUsers() {
+      const tbody = document.querySelector("#userTable tbody");
+      tbody.innerHTML = "";
+      const tx = db.transaction("users", "readonly");
+      const store = tx.objectStore("users");
+      store.openCursor().onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          const user = cursor.value;
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${user.id}</td>
+            <td contenteditable="true" onblur="updateUser(${user.id}, this, 'name')">${user.name}</td>
+            <td contenteditable="true" onblur="updateUser(${user.id}, this, 'email')">${user.email}</td>
+            <td><button onclick="deleteUser(${user.id})">Delete</button></td>
+          `;
+          tbody.appendChild(row);
+          cursor.continue();
+        }
+      };
+    }
+
+    function updateUser(id, td, field) {
+      const newValue = td.innerText;
+      const tx = db.transaction("users", "readwrite");
+      const store = tx.objectStore("users");
+      store.get(id).onsuccess = (e) => {
+        const user = e.target.result;
+        user[field] = newValue;
+        store.put(user);
+      };
+    }
+
+    function deleteUser(id) {
+      db.transaction("users", "readwrite").objectStore("users").delete(id).onsuccess = getAllUsers;
+    }
+  </script>
+</body>
+</html>

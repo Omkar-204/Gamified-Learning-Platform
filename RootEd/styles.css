@@ -1,0 +1,80 @@
+/* Common styles shared across all pages */
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #f1f8e9;
+  color: #4b5563;
+}
+
+/* Brand Colors */
+.text-brand-green {
+  color: #2e7d32;
+}
+.text-brand-green-dark {
+  color: #166534;
+}
+.text-brand-green-light {
+  color: #16a34a;
+}
+.bg-brand-green {
+  background-color: #2e7d32;
+}
+.bg-brand-green-light {
+  background-color: #16a34a;
+}
+.border-brand-green-light {
+  border-color: #16a34a;
+}
+
+/* Gradients */
+.gradient-hero {
+  background: linear-gradient(90deg, #4caf50 0%, #2e7d32 100%);
+}
+.gradient-blue {
+  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+}
+.gradient-purple {
+  background: linear-gradient(90deg, #a855f7 0%, #9333ea 100%);
+}
+.gradient-orange {
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
+}
+.gradient-green-light-card {
+  background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+}
+
+/* Card Styles */
+.card {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.05), 0px 10px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #dcfce7;
+}
+
+/* Auth Card */
+.auth-card {
+  box-shadow: 0px 8px 25px rgba(46, 125, 50, 0.1);
+}
+
+/* Auth Toggle Buttons */
+.auth-toggle-btn.active {
+  background-color: #16a34a;
+  color: white;
+}
+.auth-toggle-btn.inactive {
+  background-color: transparent;
+  color: #4b5563;
+}
+
+/* Transitions */
+.transition {
+  transition: all 0.3s ease;
+}
+
+/* Hover Effects */
+.hover\:scale-105:hover {
+  transform: scale(1.05);
+}
+
+.transition-transform {
+  transition: transform 0.3s ease;
+}

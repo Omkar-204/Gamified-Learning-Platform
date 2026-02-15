@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RootEd - Gamified Learning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+      .bg-brand-green {
+        background-color: #2e7d32;
+      }
+      .text-brand-green {
+        color: #2e7d32;
+      }
+      .bg-brand-green-light {
+        background-color: #4caf50;
+      }
+    </style>
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
+
+      // Your web app's Firebase configuration
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+      const firebaseConfig = {
+        apiKey: "AIzaSyAEdJ0xFSEG-rzJ_F-SQn65AiPJ_B8qpAQ",
+        authDomain: "rooted-17e92.firebaseapp.com",
+        projectId: "rooted-17e92",
+        storageBucket: "rooted-17e92.firebasestorage.app",
+        messagingSenderId: "792210394241",
+        appId: "1:792210394241:web:eec880001c2c355e389180",
+        measurementId: "G-1WRCKCGC8R",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const analytics = getAnalytics(app);
+    </script>
+  </head>
+  <body class="antialiased">
+    <header class="bg-white shadow-sm">
+      <nav
+        class="container mx-auto px-6 py-4 flex justify-between items-center"
+      >
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-brand-green rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-leaf text-white text-xl"></i>
+          </div>
+          <span class="text-2xl font-bold text-brand-green">RootEd</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a
+            href="dashboard.html"
+            class="bg-brand-green-light text-white font-semibold py-2 px-6 rounded-lg text-sm"
+            data-translate="logIn"
+            >Log In</a
+          >
+          <button
+            class="bg-gray-200 text-gray-700 font-semibold py-2 px-6 rounded-lg text-sm"
+            id="change-language-btn"
+            data-translate="changeLanguage"
+          >
+            Change Language
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="bg-brand-green text-white">
+        <div
+          class="container mx-auto px-6 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center"
+        >
+          <div>
+            <h1
+              class="text-4xl md:text-5xl font-bold leading-tight mb-4"
+              data-translate="mainHeading"
+            >
+              Gamified Learning for Rural Education
+            </h1>
+            <p
+              class="text-lg md:text-xl mb-8 opacity-90"
+              data-translate="subHeading"
+            >
+              Interactive STEM education platform designed for students in
+              grades 6-12, with offline access and multilingual support.
+            </p>
+            <div class="mt-12">
+              <h2 class="text-2xl font-bold mb-2" data-translate="firstTime">
+                First Time at Our Site?
+              </h2>
+              <p class="font-semibold mb-4" data-translate="chooseRole">
+                Choose Your Role
+              </p>
+              <div class="flex space-x-4 mb-8">
+                <button
+                  class="bg-white text-brand-green font-bold py-3 px-8 rounded-lg hover:bg-gray-200 transition duration-300 role-select-btn"
+                  data-role="student"
+                  data-translate="student"
+                >
+                  Student
+                </button>
+                <button
+                  class="border border-white text-white font-bold py-3 px-8 rounded-lg hover:bg-white hover:text-brand-green transition duration-300 role-select-btn"
+                  data-role="teacher"
+                  data-translate="teacher"
+                >
+                  Teacher
+                </button>
+              </div>
+              <button
+                class="flex items-center space-x-2 opacity-80 hover:opacity-100"
+                id="text-to-speech-btn"
+              >
+                <i class="fas fa-volume-up"></i>
+                <span data-translate="textToSpeech">Text to Speech</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <img
+              src="./src/img.jpeg"
+              alt="Students learning with tablets"
+              class="rounded-lg shadow-2xl"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const translations = {
+          en: {
+            logIn: "Log In",
+            changeLanguage: "Change Language",
+            mainHeading: "Gamified Learning for Rural Education",
+            subHeading:
+              "Interactive STEM education platform designed for students in grades 6-12, with offline access and multilingual support.",
+            firstTime: "First Time at Our Site?",
+            chooseRole: "Choose Your Role",
+            student: "Student",
+            teacher: "Teacher",
+            textToSpeech: "Text to Speech",
+          },
+          hi: {
+            logIn: "लॉग इन करें",
+            changeLanguage: "भाषा बदलें",
+            mainHeading: "ग्रामीण शिक्षा के लिए गेमिफाइड लर्निंग",
+            subHeading:
+              "कक्षा 6-12 के छात्रों के लिए डिज़ाइन किया गया इंटरैक्टिव STEM शिक्षा मंच, ऑफ़लाइन पहुंच और बहुभाषी समर्थन के साथ।",
+            firstTime: "हमारी साइट पर पहली बार आए हैं?",
+            chooseRole: "अपनी भूमिका चुनें",
+            student: "छात्र",
+            teacher: "शिक्षक",
+            textToSpeech: "टेक्स्ट टू स्पीच",
+          },
+          or: {
+            logIn: "ଲଗ୍ ଇନ୍ କରନ୍ତୁ",
+            changeLanguage: "ଭାଷା ବଦଳାନ୍ତୁ",
+            mainHeading: "ଗ୍ରାମୀଣ ଶିକ୍ଷା ପାଇଁ ଗେମିଫାଏଡ୍ ଲର୍ଣ୍ଣିଂ",
+            subHeading:
+              "୬-୧୨ ଶ୍ରେଣୀର ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ପ୍ରସ୍ତୁତ, ଅଫଲାଇନ୍ ସୁବିଧା ଏବଂ ବହୁଭାଷୀ ସହାୟତା ସହିତ ଏକ ଇଣ୍ଟରାକ୍ଟିଭ୍ STEM ଶିକ୍ଷା ପ୍ଲାଟଫର୍ମ।",
+            firstTime: "ଆମ ସାଇଟରେ ପ୍ରଥମ ଥର?",
+            chooseRole: "ଆପଣଙ୍କ ଭୂମିକା ବାଛନ୍ତୁ",
+            student: "ଛାତ୍ର",
+            teacher: "ଶିକ୍ଷକ",
+            textToSpeech: "ଟେକ୍ସଟ୍ ଟୁ ସ୍ପିଚ୍",
+          },
+        };
+
+        const languages = ["en", "hi", "or"];
+        let currentLanguage = localStorage.getItem("language") || "en";
+
+        function updateLanguage(lang) {
+          if (!languages.includes(lang)) lang = "en"; // Default to English if lang is invalid
+          const translation = translations[lang];
+          document.querySelectorAll("[data-translate]").forEach((el) => {
+            const key = el.getAttribute("data-translate");
+            if (translation[key]) {
+              el.textContent = translation[key];
+            }
+          });
+          document.documentElement.lang = lang;
+          currentLanguage = lang;
+          localStorage.setItem("language", lang);
+        }
+
+        function toggleLanguage() {
+          const currentIndex = languages.indexOf(currentLanguage);
+          const nextIndex = (currentIndex + 1) % languages.length;
+          updateLanguage(languages[nextIndex]);
+        }
+
+        document
+          .getElementById("change-language-btn")
+          .addEventListener("click", toggleLanguage);
+
+        // Role selection functionality
+        document.querySelectorAll(".role-select-btn").forEach((button) => {
+          button.addEventListener("click", function () {
+            const role = this.getAttribute("data-role");
+            localStorage.setItem("selectedRole", role);
+            // Navigate to login page
+            window.location.href = "login.html";
+          });
+        });
+
+        // Text to Speech functionality
+        const textToSpeechBtn = document.getElementById("text-to-speech-btn");
+        if (textToSpeechBtn) {
+          textToSpeechBtn.addEventListener("click", function () {
+            // Dynamically get the text in the current language
+            const currentTranslations = translations[currentLanguage];
+            const textToRead = `${currentTranslations.mainHeading}. ${currentTranslations.subHeading}`;
+            const ttsSpan = this.querySelector("span");
+
+            if ("speechSynthesis" in window) {
+              speechSynthesis.cancel(); // Cancel any ongoing speech
+              const utterance = new SpeechSynthesisUtterance(textToRead);
+              utterance.lang = currentLanguage; // Set the language for the utterance
+              utterance.rate = 0.9;
+
+              // Visual feedback
+              ttsSpan.textContent = "Speaking...";
+              utterance.onend = () => {
+                ttsSpan.textContent = currentTranslations.textToSpeech;
+              };
+
+              speechSynthesis.speak(utterance);
+            } else {
+              alert("Text-to-speech is not supported in your browser.");
+            }
+          });
+        }
+
+        // Initialize page with the correct language
+        updateLanguage(currentLanguage);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Dashboard - RootEd</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #f1f8e9;
+        font-family: "Poppins", sans-serif;
+        color: #333;
+      }
+      .card {
+        background-color: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      }
+      /* Styles for the Upload Modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        transition: opacity 0.3s ease;
+      }
+      .modal-content {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+      }
+      .modal-overlay:not(.hidden) .modal-content {
+          transform: scale(1);
+      }
+      .message-box {
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin-top: 1rem;
+        font-weight: 500;
+        text-align: center;
+        display: none; /* Hidden by default */
+      }
+      .message-success {
+        background-color: #d1fae5;
+        color: #065f46;
+      }
+      .message-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <div id="dashboard-view">
+      <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="flex items-center space-x-2">
+                <i class="fas fa-graduation-cap h-8 w-8 text-green-600"></i>
+                <span class="text-2xl font-bold text-green-600">RootEd</span>
+              </div>
+            </div>
+            <div class="flex items-center space-x-4">
+              <span class="inline-block px-3 py-1 text-sm font-semibold text-green-700 bg-green-100 rounded-full">Teacher Portal</span>
+              <button
+                id="logout-button"
+                class="flex items-center bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-md text-sm hover:bg-gray-50"
+              >
+                <i class="fas fa-sign-out-alt h-4 w-4 mr-2"></i>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto p-6 space-y-6">
+        <!-- Welcome banner -->
+        <div id="welcome-banner" class="relative overflow-hidden rounded-2xl p-8 text-white" style="background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%)">
+            <!-- Content will be injected by JavaScript -->
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="p-6">
+                <h3 class="font-bold text-lg mb-2">Quick Actions</h3>
+                <p class="text-gray-600 text-sm mb-4">Common teaching tools and tasks</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button id="upload-content-btn" class="h-24 flex flex-col items-center justify-center space-y-2 border-2 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                        <div class="bg-blue-500 p-3 rounded-full">
+                            <i class="fas fa-upload h-6 w-6 text-white"></i>
+                        </div>
+                        <span class="text-sm font-medium">Add/Upload Content</span>
+                    </button>
+                    <!-- Other quick actions can be added here -->
+                </div>
+            </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- UPLOAD CONTENT MODAL (Hidden by default) -->
+    <div id="upload-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-green-600">Upload New Content</h2>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <form id="upload-content-form" class="space-y-4">
+                <div>
+                    <label for="title" class="block text-sm font-medium text-gray-700">Title</label>
+                    <input type="text" id="title" name="title" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                </div>
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea id="description" name="description" rows="3" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-gray-700">Subject</label>
+                        <select id="subject" name="subject" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700">Grade</label>
+                        <select id="grade" name="grade" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                            <option>6</option>
+                            <option>7</option>
+                            <option>8</option>
+                            <option>9</option>
+                            <option>10</option>
+                            <option>11</option>
+                            <option>12</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="fileUrl" class="block text-sm font-medium text-gray-700">File URL (e.g., PDF or Video Link)</label>
+                    <input type="url" id="fileUrl" name="fileUrl" required placeholder="https://example.com/notes.pdf" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded-md hover:bg-green-700 transition">Submit for Review</button>
+            </form>
+            <div id="upload-message-area" class="message-box"></div>
+        </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- BACKEND CONNECTION LOGIC ---
+
+        const welcomeBanner = document.getElementById('welcome-banner');
+        const uploadModal = document.getElementById('upload-modal');
+        const uploadContentBtn = document.getElementById('upload-content-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const uploadForm = document.getElementById('upload-content-form');
+        const uploadMessageArea = document.getElementById('upload-message-area');
+        const logoutButton = document.getElementById('logout-button');
+
+        // 1. Check if a teacher is logged in
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+        // --- THE FIX IS HERE ---
+        // Create a full, valid URL for the login page in a more robust way
+        const currentPath = window.location.href;
+        const loginPageUrl = currentPath.substring(0, currentPath.lastIndexOf('/') + 1) + 'login.html';
+
+        if (!loggedInUser || loggedInUser.role !== 'teacher') {
+            // If not logged in or not a teacher, redirect to login
+            window.location.href = loginPageUrl;
+            return; // Stop further script execution
+        }
+
+        // 2. Personalize the dashboard
+        welcomeBanner.innerHTML = `
+            <div class="relative z-10">
+                <h1 class="text-3xl font-bold mb-2">Welcome back, ${loggedInUser.fullName}!</h1>
+                <p class="text-green-100 text-lg">Manage your classroom and track student progress.</p>
+            </div>
+            <div class="absolute right-8 top-6 text-green-200">
+                <i class="fas fa-award h-16 w-16 opacity-30"></i>
+            </div>
+        `;
+
+        // 3. Handle Modal Opening and Closing
+        uploadContentBtn.addEventListener('click', () => {
+            uploadModal.classList.remove('hidden');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            uploadModal.classList.add('hidden');
+        });
+
+        // Close modal if overlay is clicked
+        uploadModal.addEventListener('click', (e) => {
+            if (e.target === uploadModal) {
+                uploadModal.classList.add('hidden');
+            }
+        });
+
+        // 4. Handle Content Upload Form Submission
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            uploadMessageArea.style.display = 'none';
+
+            const formData = new FormData(uploadForm);
+            const data = Object.fromEntries(formData.entries());
+            data.teacherId = loggedInUser._id; // Add the logged-in teacher's ID
+
+            try {
+                const response = await fetch('http://localhost:5000/api/teacher/upload-content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Failed to upload content.');
+                }
+
+                showMessage(result.message, true);
+                uploadForm.reset();
+                setTimeout(() => { // Close modal after a short delay
+                    uploadModal.classList.add('hidden');
+                    showMessage('', true, true); // Hide message
+                }, 2000);
+
+            } catch (error) {
+                showMessage(error.message, false);
+            }
+        });
+
+        // 5. Handle Logout
+        logoutButton.addEventListener('click', () => {
+            localStorage.removeItem('loggedInUser');
+            // --- THE FIX IS HERE ---
+            window.location.href = loginPageUrl;
+        });
+
+        function showMessage(message, isSuccess = true, hide = false) {
+            if (hide) {
+                uploadMessageArea.style.display = 'none';
+                return;
+            }
+            uploadMessageArea.textContent = message;
+            uploadMessageArea.className = isSuccess ? 'message-box message-success' : 'message-box message-error';
+            uploadMessageArea.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>
+
